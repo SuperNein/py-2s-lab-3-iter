@@ -1,3 +1,4 @@
+import uuid
 from typing import Any
 from datetime import datetime
 
@@ -29,6 +30,8 @@ class Task:
             payload: Any,
             priority: TaskPriority = TaskPriority.normal,
     ) -> None:
+        self._id = uuid.uuid4()
+
         self.payload = payload
         self._created_at = datetime.now()
 

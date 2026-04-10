@@ -25,17 +25,7 @@ class BaseDescriptor:
 class TaskIdDescriptor(BaseDescriptor):
     """
     Read-only descriptor for task id.
-    Set value of uuid4
     """
-    def __get__(self, instance: Optional[object], owner: type) -> Any:
-        if instance is None:
-            return self
-
-        if not hasattr(instance, self.private_name):
-            setattr(instance, self.private_name, uuid.uuid4())
-
-        return getattr(instance, self.private_name)
-
     def __set__(self, instance: object, value: Any) -> None:
         raise AttributeError(f"Attribute '{self.public_name}' is read-only")
 
