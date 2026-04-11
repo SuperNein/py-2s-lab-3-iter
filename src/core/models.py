@@ -43,3 +43,6 @@ class Task:
     @property
     def is_closed(self) -> bool:
         return self.status in {TaskStatus.done, TaskStatus.cancelled}
+
+    def __repr__(self) -> str:
+        return f"Task(description={self.description!r}, priority={self.priority!r})"
