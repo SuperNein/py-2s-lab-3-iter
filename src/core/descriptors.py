@@ -31,7 +31,7 @@ class DescriptionDescriptor(BaseDescriptor):
     """Validate task description"""
     def __set__(self, instance: object, value: Any):
         if not isinstance(value, str):
-            raise ValueError(
+            raise TypeError(
                 f"Task description must be 'str', got '{type(value)}'"
             )
 
