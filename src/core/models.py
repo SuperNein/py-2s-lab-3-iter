@@ -1,5 +1,4 @@
 import uuid
-from typing import Any
 from datetime import datetime
 
 from src.core.enums import TaskPriority, TaskStatus
@@ -30,7 +29,7 @@ class Task:
     def __init__(
             self,
             description: str,
-            priority: TaskPriority = TaskPriority.normal,
+            priority: TaskPriority | int = TaskPriority.normal,
     ):
         self._id = uuid.uuid4()
         self._created_at = datetime.now()
@@ -46,3 +45,20 @@ class Task:
 
     def __repr__(self) -> str:
         return f"Task(description={self.description!r}, priority={self.priority!r})"
+
+    def __radd__(self, other) -> Task:
+        if other == 0:
+            return self
+        raise TypeError(f"Cannot add {type(other)} to Task")
+
+    def __add__(self, other: Task) -> Task:
+        if not  isinstance(other, Task):
+            raise TypeError(f"Cannot add Task to {type(other)}")
+
+        description = self.description + "\n" + other.description
+        priority = max(self.priority, other.priority)
+
+        return Task(
+            description=description,
+            priority=priority,
+        )
