@@ -58,6 +58,9 @@ class TaskQueue:
     def __len__(self) -> int:
         return len(self._tasks)
 
+    def __bool__(self) -> bool:
+        return bool(self._tasks)
+
     def __add__(self, other: Iterable[Task]) -> TaskQueue:
         new_queue = self.copy()
         new_queue.extend(other)
