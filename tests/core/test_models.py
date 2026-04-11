@@ -14,7 +14,7 @@ from src.core.models import Task
     ]
 )
 def test_generator_source(status, is_closed):
-    task = Task(payload="")
+    task = Task(description="")
     task.status = status
 
     assert task.is_closed == is_closed

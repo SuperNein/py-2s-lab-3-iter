@@ -11,7 +11,7 @@ class APIStubTasksSource:
 
     def _request(self) -> None:
         self._data = [
-            {"payload": {"data": f"task_{i}"}}
+            {"description": f"api_task_{i}"}
             for i in range(API_STUB_TASKS)
         ]
 
@@ -20,6 +20,6 @@ class APIStubTasksSource:
             self._request()
 
         return [
-            Task(payload=task["payload"])
+            Task(description=task["description"])
             for task in self._data
         ]

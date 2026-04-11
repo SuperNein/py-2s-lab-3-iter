@@ -26,8 +26,8 @@ def mock_json_load():
 @pytest.fixture
 def sample_data():
     return [
-        {"payload": {"data": "task_1"}},
-        {"payload": {}, "priority": "high"},
+        {"description": "task_1"},
+        {"description": "", "priority": "high"},
         {},
     ]
 

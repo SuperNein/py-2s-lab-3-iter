@@ -6,16 +6,16 @@ from src.sources.generator_source import GeneratorTaskSource
 
 
 @pytest.mark.parametrize(
-    "count, payload",
+    "count, description",
     [
         (3, None),
-        (2, [4, "2"]),
-        (5, {4: "2"}),
-        (1, 2)
+        (2, "42"),
+        (5, "abc"),
+        (1, "")
     ]
 )
-def test_generator_source(count, payload):
-    source = GeneratorTaskSource(count, payload)
+def test_generator_source(count, description):
+    source = GeneratorTaskSource(count, description)
     tasks = source.get_tasks()
 
     assert isinstance(tasks, Iterable)

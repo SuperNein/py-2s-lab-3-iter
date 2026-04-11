@@ -5,6 +5,7 @@ from datetime import datetime
 from src.core.enums import TaskPriority, TaskStatus
 from src.core.descriptors import (
     TaskIdDescriptor,
+    DescriptionDescriptor,
     CreatedAtDescriptor,
     PriorityDescriptor,
     StatusDescriptor,
@@ -13,28 +14,28 @@ from src.core.descriptors import (
 
 class Task:
     __slots__ = (
-        "payload",
         "_id",
+        "_description",
         "_priority",
         "_status",
         "_created_at",
     )
 
     id = TaskIdDescriptor()
+    description = DescriptionDescriptor()
     priority = PriorityDescriptor()
     status = StatusDescriptor()
     created_at = CreatedAtDescriptor()
 
     def __init__(
             self,
-            payload: Any,
+            description: str,
             priority: TaskPriority = TaskPriority.normal,
-    ) -> None:
+    ):
         self._id = uuid.uuid4()
-
-        self.payload = payload
         self._created_at = datetime.now()
 
+        self.description = description
         self.priority = priority
         self.status = TaskStatus.new
 

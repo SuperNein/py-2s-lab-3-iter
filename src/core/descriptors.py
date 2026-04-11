@@ -1,4 +1,3 @@
-import uuid
 from typing import Optional, Any
 
 from src.common.constants import VALID_STATUS_CHANGES
@@ -12,7 +11,7 @@ from src.core.exceptions import (
 
 class BaseDescriptor:
     """Base descriptor class."""
-    def __set_name__(self, owner: type, name: str) -> None:
+    def __set_name__(self, owner: type, name: str):
         self.public_name = name
         self.private_name = f"_{name}"
 
@@ -23,11 +22,20 @@ class BaseDescriptor:
 
 
 class TaskIdDescriptor(BaseDescriptor):
-    """
-    Read-only descriptor for task id.
-    """
-    def __set__(self, instance: object, value: Any) -> None:
+    """Read-only descriptor for task id."""
+    def __set__(self, instance: object, value: Any):
         raise AttributeError(f"Attribute '{self.public_name}' is read-only")
+
+
+class DescriptionDescriptor(BaseDescriptor):
+    """Validate task description"""
+    def __set__(self, instance: object, value: Any):
+        if not isinstance(value, str):
+            raise ValueError(
+                f"Task description must be 'str', got '{type(value)}'"
+            )
+
+        setattr(instance, self.private_name, value)
 
 
 class CreatedAtDescriptor(BaseDescriptor):
@@ -41,9 +49,7 @@ class CreatedAtDescriptor(BaseDescriptor):
 
 class PriorityDescriptor(BaseDescriptor):
     """Validate value with enums.TaskPriority"""
-    PRIORITIES = {p for p in TaskPriority}
-
-    def __set__(self, instance: object, value: Any) -> None:
+    def __set__(self, instance: object, value: Any):
         if isinstance(value, TaskPriority):
             validated_value = value.value
 
@@ -51,18 +57,14 @@ class PriorityDescriptor(BaseDescriptor):
             validated_value = value
 
         else:
-            raise InvalidPriorityError(
-                f"Priority must be one of {self.PRIORITIES}, got {value}"
-            )
+            raise InvalidPriorityError(value=value)
 
         setattr(instance, self.private_name, validated_value)
 
 
 class StatusDescriptor(BaseDescriptor):
     """Validate value with enums.TaskStatus"""
-    STATUSES = {s for s in TaskStatus}
-
-    def __set__(self, instance: object, value: Any) -> None:
+    def __set__(self, instance: object, value: Any):
         if isinstance(value, TaskStatus):
             validated_value = value.value
 
@@ -70,21 +72,19 @@ class StatusDescriptor(BaseDescriptor):
             validated_value = value
 
         else:
-            raise InvalidStatusError(
-                f"Priority must be one of {self.STATUSES}, got {value}"
-            )
+            raise InvalidStatusError(value=value)
 
         previous_value = getattr(instance, self.private_name, None)
 
         if previous_value is None:
             if validated_value != TaskStatus.new:
                 raise InvalidStatusChangeError(
-                    f"Initial status must be 'new', got '{value}'"
+                    f"Initial status must be 'new', got '{value!r}'"
                 )
 
         elif validated_value not in VALID_STATUS_CHANGES[previous_value]:
             raise InvalidStatusChangeError(
-                f"Status '{previous_value}' cannot be changed by '{validated_value}'"
+                f"Status '{previous_value!r}' cannot be changed by '{validated_value!r}'"
             )
 
         setattr(instance, self.private_name, validated_value)

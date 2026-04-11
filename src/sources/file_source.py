@@ -19,7 +19,7 @@ class JSONTaskSource:
             for data in json.load(f):
 
                 task = Task(
-                    payload=data.get("payload", {}),
+                    description=data.get("description", ""),
                 )
                 self._tasks.append(task)
 

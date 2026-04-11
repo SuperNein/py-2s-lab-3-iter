@@ -19,7 +19,7 @@ from src.core.descriptors import (
 
 @pytest.fixture
 def task():
-    return Task("test_payload")
+    return Task("test_description")
 
 
 class TestBaseDescriptor:
