@@ -1,8 +1,3 @@
-
-# В РАЗРАБОТКЕ
-
----
-
 # Лабораторная работа 3
 
 **Очередь задач: итераторы и генераторы**
@@ -19,67 +14,38 @@
 
 ```
 py-2s-lab-3-iter
-│   .gitignore
-│   .pre-commit-config.yaml
 │   pyproject.toml
 │   README.md
 │   requirements.txt
-│   
+│
+├───tests
 ├───examples
-│       tasks.json
 │           
-├───src
-│   │   main.py
-│   │   processing_simulation.py
-│   │   __init__.py
-│   │   
-│   ├───common
-│   │       constants.py
-│   │       __init__.py
-│   │                
-│   ├───core
-│   │       descriptors.py
-│   │       enums.py
-│   │       exceptions.py
-│   │       models.py
-│   │       __init__.py
-│   │   
-│   ├───protocols
-│   │       sources.py
-│   │       __init__.py
-│   │
-│   ├───services
-│   │       loader.py
-│   │       validation.py
-│   │       __init__.py
-│   │      
-│   └───sources
-│           API_stub_source.py
-│           file_source.py
-│           generator_source.py
-│           __init__.py
-│           
-└───tests
-    │   test_processing_simulation.py
-    │   __init__.py
+└───src
+    │   main.py
+    │   processing_simulation.py        # Симуляция обработки задач
     │   
+    ├───common
+    │       constants.py
+    │                
     ├───core
-    │       test_descriptors.py
-    │       test_models.py
-    │       __init__.py
-    │           
+    │       descriptors.py              # Дескрипторы полей Task
+    │       enums.py                    # Перечисления типов Priority, Status
+    │       exceptions.py               # Исключения нарушения инвариантов
+    │       models.py                   # Класс Task
+    │       task_queue.py               # Коллекция TaskQueue
+    │   
+    ├───protocols
+    │       sources.py                  # Контракт источников задач
+    │
     ├───services
-    │       conftest.py
-    │       test_loader.py
-    │       test_validation.py
-    │       __init__.py
-    │           
+    │       loader.py                   # Загрузчик задач из источника
+    │       validation.py               # Валидатор источников задач по контракту
+    │      
     └───sources
-            conftest.py
-            test_API_stub_source.py
-            test_file_source.py
-            test_generator_source.py
-            __init__.py
+            API_stub_source.py
+            file_source.py
+            generator_source.py
 ```
 
 ---
@@ -111,13 +77,19 @@ pytest tests/ --cov=src/ --cov-report=term-missing
 
 Пользовательский класс с атрибутами:
 - id — уникальный идентификатор задачи
-- payload — произвольное описание задачи
+- description — текстовое описание задачи
 - priority - приоритет
 - status - статус задачи
 - created_at - время создания
 - is_closed - статус закрытия задачи
 
-### Контракт источников
+Задачи поддерживают операцию сложения. В результате возвращается новая задача с объединенным описанием и приоритетом, равным максимальному из двух исходных.
+
+### Источники
+
+- Задачи, загружаемые из JSON файла
+- Задачи, генерируемые программно (генератор)
+- Задачи, получаемые из API-заглушки (под API-заглушкой понимается упрощённый программный компонент, имитирующий внешний источник задач)
 
 Все источники реализуют единый метод:
 
@@ -125,11 +97,17 @@ pytest tests/ --cov=src/ --cov-report=term-missing
 get_tasks() -> Iterable[Task]
 ```
 
-### Источники
+### Очередь задач
 
-- Задачи, загружаемые из JSON файла
-- Задачи, генерируемые программно (генератор)
-- Задачи, получаемые из API-заглушки (под API-заглушкой понимается упрощённый программный компонент, имитирующий внешний источник задач)
+TaskQueue - итерируемая коллекция задач, совместимая со стандартными конструкциями Python (for, list, sum).
+
+Поддерживает ленивую фильтрацию:
+
+```
+TaskQueue.filter.status()      # По статусу задач
+TaskQueue.filter.priority()    # По диапазону приоритетов
+TaskQueue.filter()             # По произвольному предикату
+```
 
 ---
 
@@ -138,3 +116,4 @@ get_tasks() -> Iterable[Task]
 В ходе работы я освоил:
 - Реализацию протокола итерации
 - Реализацию ленивых фильтров
+- Переопределение поведения суммирования объектов и коллекций
