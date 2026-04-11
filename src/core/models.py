@@ -41,6 +41,7 @@ class Task:
 
     @property
     def is_closed(self) -> bool:
+        """True if task is done or cancelled"""
         return self.status in {TaskStatus.done, TaskStatus.cancelled}
 
     def __repr__(self) -> str:
