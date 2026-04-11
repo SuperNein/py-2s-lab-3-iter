@@ -1,15 +1,56 @@
-from typing import Optional, Iterator, Iterable
+from typing import Optional, Iterator, Iterable, Callable
 
 from src.core.models import Task
+from src.core.enums import TaskPriority, TaskStatus
+
+
+class _TaskQueueFilter:
+    def __init__(self, queue: TaskQueue):
+        self._queue = queue
+
+    def status(self, status: TaskStatus) -> Iterator[Task]:
+        for task in self._queue:
+            if task.status == status:
+                yield task
+
+    def priority(
+            self,
+            min_priority: TaskPriority | int,
+            max_priority: Optional[TaskPriority | int] = None,
+    ) -> Iterator[Task]:
+        if max_priority is None:
+            max_priority = min_priority
+
+        for task in self._queue:
+            if min_priority <= task.priority <= max_priority:
+                yield task
+
+    def __call__(self, predicate: Callable[[Task], bool]) -> Iterator[Task]:
+        if not callable(predicate):
+            raise TypeError('TaskQueue filter predicate must be callable')
+
+        for task in self._queue:
+            if predicate(task):
+                yield task
 
 
 class TaskQueue:
-    __slots__ = ("_tasks",)
+    __slots__ = ("_tasks", "_filter")
 
     def __init__(self, tasks: Optional[Iterable[Task]] = None):
+        self._filter = _TaskQueueFilter(self)
         self._tasks = []
         if tasks is not None:
             self.extend(tasks)
+
+    @property
+    def filter(self) -> _TaskQueueFilter:
+        return self._filter
+
+    @filter.setter
+    def filter(self, value: _TaskQueueFilter):
+        raise AttributeError("'TaskQueue.filter' is read-only")
+
 
     def __iter__(self) -> Iterator[Task]:
         return iter(self._tasks)
