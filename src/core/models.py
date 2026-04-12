@@ -59,7 +59,6 @@ class Task:
             f"priority={self.priority!r})"
         )
 
-
     def __radd__(self, other) -> Task:
         if other == 0:
             return self
@@ -76,3 +75,9 @@ class Task:
             description=description,
             priority=priority,
         )
+
+    def __eq__(self, other) -> bool:
+        if not isinstance(other, Task):
+            return False
+
+        return self.id == other.id
