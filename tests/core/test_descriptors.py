@@ -17,11 +17,6 @@ from src.core.descriptors import (
 )
 
 
-@pytest.fixture
-def task():
-    return Task("test_description")
-
-
 class TestBaseDescriptor:
     def test_priority_descriptor_set_name(self):
         descriptor = BaseDescriptor()
