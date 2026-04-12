@@ -53,6 +53,27 @@ class TestTaskIdDescriptor:
             task.id = uuid.uuid4()
 
 
+class TestDescriptionDescriptor:
+    @pytest.mark.parametrize("description", [
+        "",
+        "abc",
+        "42"
+    ])
+    def test_description_get(self, task, description):
+        task._description = description
+        assert task.description == description
+
+    @pytest.mark.parametrize("invalid_description", [
+        10,
+        -1,
+        0,
+        None,
+    ])
+    def test_set_with_invalid_values(self, task, invalid_description):
+        with pytest.raises(TypeError):
+            task.description = invalid_description
+
+
 class TestCreatedAtDescriptor:
     def test_get_with_none_instance(self):
         descriptor = CreatedAtDescriptor()
