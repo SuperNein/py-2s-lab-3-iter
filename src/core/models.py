@@ -44,8 +44,21 @@ class Task:
         """True if task is done or cancelled"""
         return self.status in {TaskStatus.done, TaskStatus.cancelled}
 
+    def __str__(self) -> str:
+        return (
+            f"Task("
+            f"id='{self.id}', "
+            f"description={self.description!r}, "
+            f"priority={self.priority!r})"
+        )
+
     def __repr__(self) -> str:
-        return f"Task(description={self.description!r}, priority={self.priority!r})"
+        return (
+            f"Task("
+            f"description={self.description!r}, "
+            f"priority={self.priority!r})"
+        )
+
 
     def __radd__(self, other) -> Task:
         if other == 0:
